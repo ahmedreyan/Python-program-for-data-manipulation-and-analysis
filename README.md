@@ -1,3 +1,12 @@
+## Growth Initiative Payout App
+
+This repository also contains [`payout_app/`](payout_app/README.md) — a Flask +
+SQLite web app where editors and thumbnail designers submit finished work with
+pricing, and admins pull a biweekly payout page as a CSV. See its README for
+setup and how the roles, submission rule and payout pages work.
+
+---
+
  Details about the program that uses the Pandas library for data manipulation and analysis:
 In this program, we use the Pandas library to perform data manipulation and analysis on a sample DataFrame.  We start by creating a sample DataFrame called df with columns representing Name, Age, City, and Salary.
 Importing the Pandas library: The program starts by importing the Pandas library using the import pandas as pd statement. This allows us to access the various functions and methods provided by Pandas.

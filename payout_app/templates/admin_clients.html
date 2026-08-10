@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Clients{% endblock %}
+{% block content %}
+<h1>Clients</h1>
+<p class="muted">
+  This is the list editors and designers pick from when they submit a card. Only
+  admins can change it. Deactivate a client to take it off the picker without
+  touching the cards already submitted against it.
+</p>
+
+<table>
+  <thead>
+    <tr><th>Client</th><th>Status</th><th>Cards</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for client in clients %}
+      {% set form_id = 'client-' ~ client['id'] %}
+      <tr>
+        <td>
+          {# The form lives outside the cells so the row stays valid HTML;
+             the inputs join it with the form= attribute. #}
+          <form id="{{ form_id }}" method="post"
+                action="{{ url_for('admin.client_edit', client_id=client['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          </form>
+          <input form="{{ form_id }}" type="text" name="name"
+                 value="{{ client['name'] }}" required>
+        </td>
+        <td>
+          <label class="inline">
+            <input form="{{ form_id }}" type="checkbox" name="is_active" value="yes"
+                   {{ 'checked' if client['is_active'] }}> Active
+          </label>
+        </td>
+        <td class="num">{{ client['card_count'] }}</td>
+        <td><button form="{{ form_id }}" class="link" type="submit">Save</button></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="card narrow">
+  <h2>Add a client</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Client name
+      <input type="text" name="name" required placeholder="e.g. Acme Media">
+    </label>
+    <button type="submit">Add client</button>
+  </form>
+</div>
+{% endblock %}

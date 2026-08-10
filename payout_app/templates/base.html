@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Payouts{% endblock %} · Growth Initiative</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('main.dashboard') }}">
+    Growth Initiative <span>Payouts</span>
+  </a>
+  {% if user %}
+    <nav>
+      <a href="{{ url_for('main.dashboard') }}"
+         class="{{ 'active' if request.endpoint == 'main.dashboard' }}">Submit</a>
+      {% if is_admin %}
+        <a href="{{ url_for('payouts.index') }}"
+           class="{{ 'active' if request.blueprint == 'payouts' }}">Payout pages</a>
+        <a href="{{ url_for('admin.users') }}"
+           class="{{ 'active' if request.endpoint.startswith('admin.user') }}">Users</a>
+        <a href="{{ url_for('admin.roles') }}"
+           class="{{ 'active' if request.endpoint.startswith('admin.role') }}">Roles</a>
+        <a href="{{ url_for('admin.clients') }}"
+           class="{{ 'active' if request.endpoint.startswith('admin.client') }}">Clients</a>
+      {% endif %}
+    </nav>
+    <div class="who">
+      <span class="name">{{ user['name'] }}</span>
+      <span class="roles">{{ roles | map(attribute='name') | join(', ') or 'no roles' }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link" type="submit">Log out</button>
+      </form>
+    </div>
+  {% endif %}
+</header>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flashes">
+        {% for category, message in messages %}
+          <li class="flash {{ category }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer>Built by Reyan for Growth Initiative · times shown in UTC</footer>
+</body>
+</html>

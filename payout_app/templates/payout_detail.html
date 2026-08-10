@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ page['title'] }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <a class="button" href="{{ url_for('payouts.export_csv', page_id=page['id']) }}">
+    ↓ Download CSV
+  </a>
+  <form method="post" action="{{ url_for('payouts.new_page') }}"
+        onsubmit="return confirm('Close the current payout page and start a new one?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">+ New Payout Page</button>
+  </form>
+</div>
+
+<h1>
+  {{ page['title'] }}
+  {% if page['closed_at'] %}
+    <span class="tag closed">closed {{ stamp(page['closed_at']) }}</span>
+  {% else %}
+    <span class="tag open">open — new cards land here</span>
+  {% endif %}
+</h1>
+<p class="muted">
+  <a href="{{ url_for('payouts.index') }}">← All payout pages</a>
+</p>
+
+<div class="totals">
+  <div class="stat"><span class="stat-num">{{ submissions | length }}</span> cards</div>
+  <div class="stat"><span class="stat-num">{{ money(total_cents) }}</span> total</div>
+  <div class="stat"><span class="stat-num">{{ people | length }}</span> people</div>
+</div>
+
+{% if people %}
+  <h2>Per person</h2>
+  <table class="compact">
+    <thead><tr><th>Name</th><th>Cards</th><th>Subtotal</th></tr></thead>
+    <tbody>
+      {% for person in people %}
+        <tr>
+          <td>{{ person['name'] }}</td>
+          <td class="num">{{ person['cards'] }}</td>
+          <td class="num">{{ money(person['cents']) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
+<h2>Cards</h2>
+{% if submissions %}
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th><th>Title</th><th>Type</th><th>Client</th>
+        <th>Price</th><th>Submitted</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in submissions %}
+        <tr>
+          <td>{{ s['user_name'] }}</td>
+          <td>{{ s['title'] }}</td>
+          <td>
+            {{ 'Video' if s['kind'] == 'video' else 'Thumbnail' }}
+            {% if s['video_format'] %}
+              <span class="tag">{{ 'Short form' if s['video_format'] == 'short' else 'Long form' }}</span>
+            {% endif %}
+          </td>
+          <td>{{ s['client_name'] }}</td>
+          <td class="num">{{ money(s['price_cents']) }}</td>
+          <td>{{ stamp(s['submitted_at']) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="muted">No cards on this page yet.</p>
+{% endif %}
+{% endblock %}

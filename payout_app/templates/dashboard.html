@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Submit work{% endblock %}
+{% block content %}
+
+<h1>Submit finished work</h1>
+<p class="muted">
+  Every card you add lands on the payout page that is currently open. The date is
+  stamped automatically and cannot be edited.
+</p>
+
+{% if not clients %}
+  <p class="notice">
+    No clients have been set up yet, so cards cannot be submitted.
+    {% if is_admin %}<a href="{{ url_for('admin.clients') }}">Add a client</a>.
+    {% else %}Ask an admin to add the client list.{% endif %}
+  </p>
+{% endif %}
+
+<div class="grid">
+  {% if can_submit('video') %}
+  <div class="card">
+    <h2>Video card</h2>
+    <form method="post" action="{{ url_for('main.submit', kind='video') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Video title
+        <input type="text" name="title" required maxlength="300"
+               placeholder="e.g. Why nobody finishes their to-do list">
+      </label>
+      <fieldset>
+        <legend>Format</legend>
+        <label class="inline"><input type="radio" name="video_format" value="short" required> Short form</label>
+        <label class="inline"><input type="radio" name="video_format" value="long"> Long form</label>
+      </fieldset>
+      <label>Price
+        <input type="text" name="price" required inputmode="decimal" placeholder="250.00">
+      </label>
+      <label>Client
+        <select name="client_id" required>
+          <option value="" disabled selected>Choose a client</option>
+          {% for client in clients %}
+            <option value="{{ client['id'] }}">{{ client['name'] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="inline attest">
+        <input type="checkbox" name="revisions_sent" value="yes" required>
+        {{ revision_attestation }}
+      </label>
+      <button type="submit" {{ 'disabled' if not clients }}>Add video card</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if can_submit('thumbnail') %}
+  <div class="card">
+    <h2>Thumbnail card</h2>
+    <form method="post" action="{{ url_for('main.submit', kind='thumbnail') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Thumbnail title
+        <input type="text" name="title" required maxlength="300"
+               placeholder="e.g. To-do list video — thumbnail v3">
+      </label>
+      <label>Price
+        <input type="text" name="price" required inputmode="decimal" placeholder="40.00">
+      </label>
+      <label>Client
+        <select name="client_id" required>
+          <option value="" disabled selected>Choose a client</option>
+          {% for client in clients %}
+            <option value="{{ client['id'] }}">{{ client['name'] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" {{ 'disabled' if not clients }}>Add thumbnail card</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if not can_submit('video') and not can_submit('thumbnail') %}
+    <p class="notice">Your roles do not include submitting work. Ask an admin if that looks wrong.</p>
+  {% endif %}
+</div>
+
+<h2>Your submissions</h2>
+{% if submissions %}
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th><th>Type</th><th>Client</th><th>Price</th>
+        <th>Submitted</th><th>Payout page</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in submissions %}
+        <tr>
+          <td>{{ s['title'] }}</td>
+          <td>
+            {{ 'Video' if s['kind'] == 'video' else 'Thumbnail' }}
+            {% if s['video_format'] %}
+              <span class="tag">{{ 'Short form' if s['video_format'] == 'short' else 'Long form' }}</span>
+            {% endif %}
+          </td>
+          <td>{{ s['client_name'] }}</td>
+          <td class="num">{{ money(s['price_cents']) }}</td>
+          <td>{{ stamp(s['submitted_at']) }}</td>
+          <td>
+            {{ s['page_title'] }}
+            <span class="tag {{ 'closed' if s['closed_at'] else 'open' }}">
+              {{ 'closed' if s['closed_at'] else 'open' }}
+            </span>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="muted">Nothing submitted yet.</p>
+{% endif %}
+{% endblock %}

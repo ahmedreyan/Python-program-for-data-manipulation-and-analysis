@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit user' if edit_user else 'Add user' }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ 'Edit ' ~ edit_user['name'] if edit_user else 'Add a user' }}</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Name
+      <input type="text" name="name" required
+             value="{{ edit_user['name'] if edit_user else '' }}">
+    </label>
+    <label>Email
+      <input type="email" name="email" required autocomplete="off"
+             value="{{ edit_user['email'] if edit_user else '' }}">
+    </label>
+
+    <fieldset>
+      <legend>Roles — a user can hold more than one</legend>
+      {% for role in roles %}
+        <label class="inline">
+          <input type="checkbox" name="role_ids" value="{{ role['id'] }}"
+                 {{ 'checked' if role['id'] in assigned_ids }}>
+          {{ role['name'] }}
+          <span class="muted small">
+            {%- set caps = [] -%}
+            {%- if role['is_admin'] %}{% set _ = caps.append('full access') %}{% endif -%}
+            {%- if role['can_submit_video'] %}{% set _ = caps.append('video cards') %}{% endif -%}
+            {%- if role['can_submit_thumbnail'] %}{% set _ = caps.append('thumbnail cards') %}{% endif -%}
+            {{ caps | join(', ') or 'no permissions' }}
+          </span>
+        </label>
+      {% endfor %}
+    </fieldset>
+
+    <label>{{ 'New password (leave blank to keep the current one)' if edit_user else 'Password' }}
+      <input type="password" name="password" autocomplete="new-password"
+             {{ 'required' if not edit_user }}>
+    </label>
+    <label>Confirm password
+      <input type="password" name="password2" autocomplete="new-password"
+             {{ 'required' if not edit_user }}>
+    </label>
+
+    {% if edit_user %}
+      <label class="inline">
+        <input type="checkbox" name="is_active" value="yes"
+               {{ 'checked' if edit_user['is_active'] }}>
+        Active — uncheck to stop this person logging in
+      </label>
+    {% endif %}
+
+    <button type="submit">{{ 'Save changes' if edit_user else 'Create user' }}</button>
+    <a class="link" href="{{ url_for('admin.users') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

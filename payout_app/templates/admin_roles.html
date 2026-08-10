@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Roles{% endblock %}
+{% block content %}
+<h1>Roles</h1>
+<p class="muted">
+  The five built-in roles cover the brief. Add your own when a new kind of work
+  needs its own label — a custom role can submit videos, thumbnails, both, or
+  neither.
+</p>
+
+<table>
+  <thead>
+    <tr><th>Role</th><th>Permissions</th><th>Members</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for role in roles %}
+      <tr>
+        <td>
+          {{ role['name'] }}
+          {% if role['is_builtin'] %}<span class="tag">built-in</span>{% endif %}
+        </td>
+        <td>
+          {%- set caps = [] -%}
+          {%- if role['is_admin'] %}{% set _ = caps.append('Full access') %}{% endif -%}
+          {%- if role['can_submit_video'] %}{% set _ = caps.append('Submit video cards') %}{% endif -%}
+          {%- if role['can_submit_thumbnail'] %}{% set _ = caps.append('Submit thumbnail cards') %}{% endif -%}
+          {{ caps | join(' · ') or '—' }}
+        </td>
+        <td class="num">{{ role['member_count'] }}</td>
+        <td>
+          {% if not role['is_builtin'] %}
+            <form method="post" action="{{ url_for('admin.role_delete', role_id=role['id']) }}"
+                  onsubmit="return confirm('Delete the {{ role['name'] }} role?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="link danger" type="submit">Delete</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="card narrow">
+  <h2>Add a custom role</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Role name
+      <input type="text" name="name" required placeholder="e.g. Motion Designer">
+    </label>
+    <fieldset>
+      <legend>What this role can do</legend>
+      <label class="inline"><input type="checkbox" name="can_submit_video" value="yes"> Submit video cards</label>
+      <label class="inline"><input type="checkbox" name="can_submit_thumbnail" value="yes"> Submit thumbnail cards</label>
+      <label class="inline"><input type="checkbox" name="is_admin" value="yes"> Full admin access</label>
+    </fieldset>
+    <button type="submit">Create role</button>
+  </form>
+</div>
+{% endblock %}

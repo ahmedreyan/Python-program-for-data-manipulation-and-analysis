@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Users</h1>
+  <a class="button" href="{{ url_for('admin.user_new') }}">+ Add user</a>
+</div>
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>Email</th><th>Roles</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u['name'] }}</td>
+        <td>{{ u['email'] }}</td>
+        <td>{{ u['role_names'] or '—' }}</td>
+        <td>
+          {% if u['is_active'] %}
+            <span class="tag open">active</span>
+          {% else %}
+            <span class="tag closed">deactivated</span>
+          {% endif %}
+        </td>
+        <td><a href="{{ url_for('admin.user_edit', user_id=u['id']) }}">Edit</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="muted">
+  Users are never deleted — deactivate them instead, so the cards they already
+  submitted stay attached to their payout pages.
+</p>
+{% endblock %}

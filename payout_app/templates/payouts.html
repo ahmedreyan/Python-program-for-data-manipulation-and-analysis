@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Payout pages{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Payout pages</h1>
+  <form method="post" action="{{ url_for('payouts.new_page') }}"
+        onsubmit="return confirm('Close the current payout page and start a new one?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">+ New Payout Page</button>
+  </form>
+</div>
+<p class="muted">
+  Cards collect on the open page until you start a new one — roughly one page per
+  biweekly payout cycle. Closed pages stay here and stay readable.
+</p>
+
+<table>
+  <thead>
+    <tr><th>Page</th><th>Status</th><th>Cards</th><th>Total</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for page in pages %}
+      <tr>
+        <td><a href="{{ url_for('payouts.detail', page_id=page['id']) }}">{{ page['title'] }}</a></td>
+        <td>
+          {% if page['closed_at'] %}
+            <span class="tag closed">closed {{ stamp(page['closed_at']) }}</span>
+          {% else %}
+            <span class="tag open">open</span>
+          {% endif %}
+        </td>
+        <td class="num">{{ page['card_count'] }}</td>
+        <td class="num">{{ money(page['total_cents']) }}</td>
+        <td><a href="{{ url_for('payouts.export_csv', page_id=page['id']) }}">CSV</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
